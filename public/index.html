@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeloChat — Anonymous Human Random Chat</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #192234;
+      --text: #eef2f7;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #16a34a;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #132038, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(18, 24, 38, 0.85);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--accent);
+    }
+
+    .brand-owner {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    select, button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-2);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .status-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.92rem;
+    }
+
+    .chat-box {
+      flex: 1;
+      min-height: 380px;
+      max-height: 62vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      max-width: 78%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+      font-size: 0.95rem;
+    }
+
+    .msg.me {
+      align-self: flex-end;
+      background: #14532d;
+      color: #dcfce7;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.partner {
+      align-self: flex-start;
+      background: var(--panel-2);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.system {
+      align-self: center;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+      font-size: 0.84rem;
+      border-radius: 999px;
+      padding: 6px 14px;
+    }
+
+    .msg a {
+      color: #86efac;
+      text-decoration: underline;
+    }
+
+    .typing {
+      min-height: 20px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      padding-left: 4px;
+    }
+
+    .composer {
+      display: flex;
+      gap: 10px;
+    }
+
+    .composer input {
+      flex: 1;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .composer input:focus {
+      border-color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-title">KeloChat</div>
+      <div class="brand-owner">owner kawsar 'kelo' • Anonymous Real Human Chat</div>
+    </div>
+    <div class="header-right">
+      <span class="pill" id="onlineCount">Online: 0</span>
+      <select id="regionSelect" aria-label="Matching region">
+        <option value="worldwide">Worldwide</option>
+        <option value="bangladesh">Bangladesh</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <div class="status-bar">
+      <span id="statusText">Ready. Click "Start Real Chat" to find a person.</span>
+      <div class="controls">
+        <button class="btn-primary" id="startBtn">Start Real Chat</button>
+        <button class="btn-secondary" id="nextBtn" disabled>Next</button>
+        <button class="btn-danger" id="stopBtn" disabled>Stop</button>
+      </div>
+    </div>
+
+    <div class="chat-box" id="chatBox">
+      <div class="msg system">Welcome to KeloChat! Only human-to-human real-time chat. FB &amp; WhatsApp links allowed.</div>
+    </div>
+
+    <div class="typing" id="typingIndicator"></div>
+
+    <form class="composer" id="chatForm">
+      <input
+        type="text"
+        id="msgInput"
+        placeholder="Type a message..."
+        maxlength="800"
+        autocomplete="off"
+        disabled
+      />
+      <button class="btn-primary" type="submit" id="sendBtn" disabled>Send</button>
+    </form>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    const onlineCountEl = document.getElementById('onlineCount');
+    const regionSelect = document.getElementById('regionSelect');
+    const statusText = document.getElementById('statusText');
+    const chatBox = document.getElementById('chatBox');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const chatForm = document.getElementById('chatForm');
+    const msgInput = document.getElementById('msgInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const startBtn = document.getElementById('startBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const stopBtn = document.getElementById('stopBtn');
+
+    let isMatched = false;
+    let typingTimeout = null;
+
+    function linkifySafe(text) {
+      const fragment = document.createDocumentFragment();
+      const parts = text.split(/(\s+)/);
+      const allowedUrl = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:facebook\.com|fb\.com|chat\.whatsapp\.com|wa\.me)\/[^\s]+$/i;
+
+      for (const part of parts) {
+        if (allowedUrl.test(part)) {
+          const a = document.createElement('a');
+          a.href = /^https?:\/\//i.test(part) ? part : `https://${part}`;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer nofollow';
+          a.textContent = part;
+          fragment.appendChild(a);
+        } else {
+          fragment.appendChild(document.createTextNode(part));
+        }
+      }
+      return fragment;
+    }
+
+    function addMessage(text, type = 'system') {
+      const div = document.createElement('div');
+      div.className = `msg ${type}`;
+      if (type === 'system') {
+        div.textContent = text;
+      } else {
+        div.appendChild(linkifySafe(text));
+      }
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function setMatchedUI(matched) {
+      isMatched = matched;
+      msgInput.disabled = !matched;
+      sendBtn.disabled = !matched;
+      nextBtn.disabled = !matched;
+      stopBtn.disabled = !matched && startBtn.textContent === 'Start Real Chat';
+      if (matched) msgInput.focus();
+    }
+
+    startBtn.addEventListener('click', () => {
+      const region = regionSelect.value;
+      chatBox.innerHTML = '';
+      addMessage(`Searching for a real person (${region === 'bangladesh' ? 'Bangladesh' : 'Worldwide'})...`, 'system');
+      statusText.textContent = 'Finding real person...';
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+      nextBtn.disabled = true;
+      socket.emit('find_partner', { region });
+    });
+
+    nextBtn.addEventListener('click', () => {
+      const region = regionSelect.value;
+      chatBox.innerHTML = '';
+      addMessage('Switching to next person...', 'system');
+      statusText.textContent = 'Finding real person...';
+      setMatchedUI(false);
+      stopBtn.disabled = false;
+      socket.emit('next_partner', { region });
+    });
+
+    stopBtn.addEventListener('click', () => {
+      socket.emit('stop_chat');
+    });
+
+    msgInput.addEventListener('input', () => {
+      if (!isMatched) return;
+      socket.emit('typing', true);
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => socket.emit('typing', false), 900);
+    });
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isMatched) return;
+      const text = msgInput.value.trim();
+      if (!text) return;
+      socket.emit('send_message', { text });
+      socket.emit('typing', false);
+      msgInput.value = '';
+    });
+
+    socket.on('online_count', ({ count }) => {
+      onlineCountEl.textContent = `Online: ${count}`;
+    });
+
+    socket.on('searching', ({ region }) => {
+      statusText.textContent = `Searching (${region === 'bangladesh' ? 'Bangladesh' : 'Worldwide'})...`;
+    });
+
+    socket.on('matched', ({ region }) => {
+      typingIndicator.textContent = '';
+      statusText.textContent = `Connected (${region === 'bangladesh' ? 'Bangladesh' : 'Worldwide'})`;
+      startBtn.disabled = true;
+      setMatchedUI(true);
+      addMessage('Connected with a real person! Say hi.', 'system');
+    });
+
+    socket.on('message_sent', ({ text }) => {
+      addMessage(text, 'me');
+    });
+
+    socket.on('receive_message', ({ text }) => {
+      typingIndicator.textContent = '';
+      addMessage(text, 'partner');
+    });
+
+    socket.on('partner_typing', (isTyping) => {
+      typingIndicator.textContent = isTyping ? 'Partner is typing...' : '';
+    });
+
+    socket.on('system_notice', ({ message }) => {
+      addMessage(message, 'system');
+    });
+
+    socket.on('partner_left', ({ reason }) => {
+      typingIndicator.textContent = '';
+      setMatchedUI(false);
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      statusText.textContent = 'Partner disconnected.';
+      addMessage(reason || 'Partner disconnected.', 'system');
+    });
+
+    socket.on('idle', () => {
+      typingIndicator.textContent = '';
+      setMatchedUI(false);
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      statusText.textContent = 'Chat stopped.';
+      addMessage('Chat ended.', 'system');
+    });
+  </script>
+</body>
+</html>
